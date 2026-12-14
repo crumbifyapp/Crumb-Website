@@ -567,7 +567,7 @@ Lane: Claude sonnet writer, opus reviewer.
 - Open: store installs are signed with the Play App Signing key, so App Links verify for Play installs only after the second entry lands (owner action, recorded in `public/.well-known/README.md`).
 - What recurring class did this work expose, and what automation now guards it? Placeholder config shipped to production (a literal `REPLACE_...` value passed every gate and failed silently at runtime). Guarded by the shape guard, which reads the real file and goes red on the placeholder, an empty list, a malformed fingerprint, or a wrong package or relation.
 
-## fix/referral-click-abuse (2026-12-14, lane: sonnet writer)
+## fix/referral-click-write rules (2026-12-14, lane: sonnet writer)
 
 - Decisions (existence): `/referral` records only codes present in `referral_codes`, stored in the registry spelling; `/ref` records only usernames present in `profiles`. Retired (inactive) codes still count, as before. Unregistered codes are no longer counted, so a creator code is registered before its link is shared (admin page copy says so).
 - Decisions (cap): `MAX_NEW_CLICK_ROWS_PER_IP_PER_HOUR = 10` new rows per address. Refreshing an existing row is not limited by it.
