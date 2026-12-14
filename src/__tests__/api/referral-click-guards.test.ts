@@ -14,8 +14,28 @@ const db: { referral_codes: Row[]; profiles: Row[]; referral_clicks: Row[] } = {
   referral_clicks: [],
 };
 
+const failures: { lookup?: "error" | "throw" } = {};
+
 function fakeFrom(table: keyof typeof db) {
   return {
+    select() {
+      const filters: Array<(row: Row) => boolean> = [];
+      const query = {
+        eq(column: string, value: unknown) {
+          filters.push((row) => row[column] === value);
+          return query;
+        },
+        maybeSingle() {
+          if (failures.lookup === "throw") return Promise.reject(new Error("lookup unreachable for a@b.io"));
+          if (failures.lookup === "error") {
+            return Promise.resolve({ data: null, error: { message: "lookup denied for a@b.io" } });
+          }
+          const data = db[table].find((row) => filters.every((matches) => matches(row))) ?? null;
+          return Promise.resolve({ data, error: null });
+        },
+      };
+      return query;
+    },
     insert(row: Row) {
       db[table].push({ created_at: new Date().toISOString(), ...row });
       return Promise.resolve({ error: null });
@@ -71,6 +91,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockFrom.mockImplementation(fakeFrom);
   mockAfterTasks.length = 0;
+  delete failures.lookup;
   db.referral_codes = [{ code: "JESS10" }];
   db.profiles = [{ username: "sam_eats" }];
   db.referral_clicks = [];
@@ -85,6 +106,65 @@ afterEach(() => {
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   delete process.env.REFERRAL_IP_SALT;
   delete process.env.NEXT_PUBLIC_APP_STORE_URL;
+});
+
+describe("only links that exist are recorded", () => {
+  it("records a registered code under its stored spelling, however the link was typed", async () => {
+    await visit("/referral?code=jess10");
+    expect(db.referral_clicks.map((r) => r.code)).toEqual(["JESS10"]);
+  });
+
+  it("records a real username", async () => {
+    await visit("/ref?u=Sam_Eats");
+    expect(db.referral_clicks.map((r) => r.code)).toEqual(["sam_eats"]);
+  });
+
+  it.each([
+    "/referral?code=NOBODY",
+    "/referral?code=sam_eats",
+    "/ref?u=nobody_here",
+    "/ref?u=jess10",
+  ])("writes nothing for %s", async (path) => {
+    await visit(path);
+    expect(db.referral_clicks).toEqual([]);
+  });
+
+  it.each([
+    ["/referral?code=JESS10", "/referral?code=NOBODY"],
+    ["/ref?u=sam_eats", "/ref?u=nobody_here"],
+  ])("answers %s and %s identically", async (real, unknown) => {
+    expect(await visit(unknown)).toEqual(await visit(real));
+  });
+
+  it.each(["/referral?code=JESS10", "/referral?code=NOBODY", "/ref?u=sam_eats", "/ref?u=nobody_here"])(
+    "does no database work before the response for %s, so timing tells nothing",
+    async (path) => {
+      const handler = path.startsWith("/referral") ? getReferral : getInvite;
+      const response = await handler(buildRequest(path, { "x-real-ip": "1.2.3.4" }));
+
+      expect(response.status).toBe(302);
+      expect(mockFrom).not.toHaveBeenCalled();
+      await runAfterTasks();
+    }
+  );
+
+  it.each(["error", "throw"] as const)(
+    "writes nothing, and still redirects, when the lookup fails (%s)",
+    async (mode) => {
+      const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        failures.lookup = mode;
+        const result = await visit("/referral?code=JESS10");
+
+        expect(result).toEqual({ status: 302, location: "https://apps.apple.com/app/crumbify" });
+        expect(db.referral_clicks).toEqual([]);
+        expect(errorSpy).toHaveBeenCalledTimes(1);
+        expect(errorSpy.mock.calls.flat().join(" ")).not.toContain("a@b.io");
+      } finally {
+        errorSpy.mockRestore();
+      }
+    }
+  );
 });
 
 describe("client address used for ip_hash", () => {

@@ -13,13 +13,24 @@ const mockInsert = jest.fn();
 const mockRefreshEqIp = jest.fn();
 const mockRefreshEqCode = jest.fn(() => ({ eq: mockRefreshEqIp }));
 const mockUpdate = jest.fn<{ eq: jest.Mock }, [Record<string, unknown>]>(() => ({ eq: mockRefreshEqCode }));
-const mockFrom = jest.fn(() => ({ insert: mockInsert, update: mockUpdate }));
+// Every code and username exists here; the write rules themselves are covered in
+// referral-click-guards.test.ts.
+const mockSelect = jest.fn(() => ({
+  eq: (column: string, value: string) => ({
+    maybeSingle: () => Promise.resolve({ data: { [column]: value }, error: null }),
+  }),
+}));
+const mockFrom = jest.fn(() => ({ insert: mockInsert, update: mockUpdate, select: mockSelect }));
+const mockAfterTasks: Array<() => unknown> = [];
 
 jest.mock("@supabase/supabase-js", () => ({
   createClient: jest.fn(() => ({ from: mockFrom })),
 }));
 
 jest.mock("next/server", () => ({
+  after: jest.fn((task: () => unknown) => {
+    mockAfterTasks.push(task);
+  }),
   NextResponse: {
     redirect: jest.fn((url: URL, status: number) => ({
       status,
@@ -28,7 +39,14 @@ jest.mock("next/server", () => ({
   },
 }));
 
-import { GET } from "../../app/ref/route";
+import { GET as routeGet } from "../../app/ref/route";
+
+/** The route plus the click write it defers until after the response. */
+async function GET(request: Request) {
+  const response = await routeGet(request);
+  while (mockAfterTasks.length > 0) await mockAfterTasks.shift()?.();
+  return response;
+}
 
 type FakeRequest = { url: string; headers: Headers };
 
@@ -52,7 +70,8 @@ const DESKTOP_UA =
 describe("GET /ref", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockFrom.mockImplementation(() => ({ insert: mockInsert, update: mockUpdate }));
+    mockFrom.mockImplementation(() => ({ insert: mockInsert, update: mockUpdate, select: mockSelect }));
+    mockAfterTasks.length = 0;
     mockRefreshEqIp.mockResolvedValue({ error: null });
     mockInsert.mockResolvedValue({ error: null });
     process.env.SUPABASE_URL = "https://test.supabase.co";

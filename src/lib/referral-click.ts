@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { redactForLog } from "@/lib/redact-log";
+import { normaliseReferralCode } from "@/lib/referral-code";
 
 /**
  * Shared referral click logging, used by BOTH public referral routes:
@@ -10,9 +11,20 @@ import { redactForLog } from "@/lib/redact-log";
  * backend (supabase/functions/likely-inviter in the app repo) matches a new user's IP against the
  * `ip_hash` column written here, so the hash MUST stay sha256("<salt>:<ip>") with the same salt
  * (env REFERRAL_IP_SALT, falling back to the service-role key when unset).
+ *
+ * Both routes are public and unauthenticated, so writing is restricted:
+ *   - only a target that exists is recorded: a code in referral_codes, or a username in profiles;
+ *   - recording fails closed: if a check cannot be read, nothing is written. A missed row costs one
+ *     "did this friend invite you?" suggestion or one dashboard count, never the redirect.
+ * Routes call this through next/server `after()`, so the response neither waits on these checks nor
+ * differs in timing between a target that exists and one that does not.
  */
 
 export type Platform = "ios" | "android" | "other";
+
+export type ReferralTarget =
+  | { kind: "code"; value: string }
+  | { kind: "username"; value: string };
 
 /** Postgres unique_violation: this visitor already clicked this code. */
 const UNIQUE_VIOLATION = "23505";
@@ -46,14 +58,31 @@ function hashIp(ip: string, salt: string): string {
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ClickClient = SupabaseClient<any>;
+
+/** The stored spelling of the code or username, or null when it does not exist or cannot be read. */
+async function findClickKey(supabase: ClickClient, target: ReferralTarget): Promise<string | null> {
+  const { table, column, value } =
+    target.kind === "code"
+      ? { table: "referral_codes", column: "code", value: normaliseReferralCode(target.value) }
+      : { table: "profiles", column: "username", value: target.value };
+  const { data, error } = await supabase.from(table).select(column).eq(column, value).maybeSingle();
+  if (error) {
+    console.error("referral target lookup failed:", redactForLog(error));
+    return null;
+  }
+  return data ? value : null;
+}
+
 /**
- * Records one referral click for `code` (already validated and normalised by the caller).
- * Never throws and never blocks a redirect: a missing config, an unknown address or a Supabase
- * failure is logged (redacted) or skipped silently.
+ * Records one referral click for `target` (already shape-checked by the caller).
+ * Never throws: a missing config, an unknown address or target, or a Supabase failure is logged
+ * (redacted) or skipped silently.
  */
 export async function recordReferralClick(
   request: Request,
-  code: string,
+  target: ReferralTarget,
   platform: Platform
 ): Promise<void> {
   const url = process.env.SUPABASE_URL;
@@ -67,6 +96,8 @@ export async function recordReferralClick(
     const ipHash = hashIp(clientIp, salt);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const supabase = createClient<any>(url, key);
+    const code = await findClickKey(supabase, target);
+    if (code === null) return;
     const { error } = await supabase.from("referral_clicks").insert({
       code,
       platform,
