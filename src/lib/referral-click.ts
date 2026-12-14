@@ -30,14 +30,15 @@ export function detectPlatform(userAgent: string | null): Platform {
 // enforced by a PARTIAL unique index (WHERE ip_hash IS NOT NULL), which a
 // plain ON CONFLICT write cannot target (Postgres 42P10), so the write is a
 // plain insert and a repeat click refreshes the existing row's created_at.
+// The site runs on Vercel, which sets all three of these itself and discards what a client sends.
+// x-forwarded-for is read last because a proxy placed in front of Vercel could rewrite it.
+const CLIENT_IP_HEADERS = ["x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"] as const;
+
 function resolveClientIp(headers: Headers): string | null {
-  const forwardedFor = headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
+  for (const name of CLIENT_IP_HEADERS) {
+    const first = headers.get(name)?.split(",")[0]?.trim();
     if (first) return first;
   }
-  const realIp = headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
   return null;
 }
 
