@@ -2,6 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getFoundingCap } from "@/lib/founding-cap";
 
+// This endpoint is public and reads the database twice per call, so a complete answer is held at
+// the CDN briefly. The counter can lag by up to a minute; degraded answers are never held.
+const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" };
+
 /**
  * Public founding-availability endpoint, read by FoundingSection.tsx on the
  * landing page. Always responds 200 - this is a display surface, not a
@@ -55,7 +59,10 @@ export async function GET() {
     const remaining = Math.max(0, cap - safeCount);
     const closed = safeCount >= cap;
 
-    return NextResponse.json({ count: safeCount, remaining, closed, capAvailable: true });
+    return NextResponse.json(
+      { count: safeCount, remaining, closed, capAvailable: true },
+      { headers: CACHE_HEADERS }
+    );
   } catch {
     console.error(
       "Founding availability degraded: cap unavailable:",
