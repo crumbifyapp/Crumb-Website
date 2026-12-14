@@ -18,6 +18,7 @@ const mockUpdate = jest.fn<{ eq: jest.Mock }, [Record<string, unknown>]>(() => (
 const mockSelect = jest.fn(() => ({
   eq: (column: string, value: string) => ({
     maybeSingle: () => Promise.resolve({ data: { [column]: value }, error: null }),
+    gt: () => Promise.resolve({ count: 0, error: null }),
   }),
 }));
 const mockFrom = jest.fn(() => ({ insert: mockInsert, update: mockUpdate, select: mockSelect }));

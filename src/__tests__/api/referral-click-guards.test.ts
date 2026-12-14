@@ -14,16 +14,26 @@ const db: { referral_codes: Row[]; profiles: Row[]; referral_clicks: Row[] } = {
   referral_clicks: [],
 };
 
-const failures: { lookup?: "error" | "throw" } = {};
+const failures: { lookup?: "error" | "throw"; count?: "error" | "missing" } = {};
 
 function fakeFrom(table: keyof typeof db) {
   return {
-    select() {
+    select(_columns: string, options?: { head?: boolean }) {
       const filters: Array<(row: Row) => boolean> = [];
       const query = {
         eq(column: string, value: unknown) {
           filters.push((row) => row[column] === value);
           return query;
+        },
+        gt(column: string, value: string) {
+          filters.push((row) => Date.parse(String(row[column])) > Date.parse(value));
+          if (!options?.head) throw new Error("only the head count is stubbed");
+          if (failures.count === "error") {
+            return Promise.resolve({ count: null, error: { message: "count denied for a@b.io" } });
+          }
+          if (failures.count === "missing") return Promise.resolve({ count: null, error: null });
+          const count = db[table].filter((row) => filters.every((matches) => matches(row))).length;
+          return Promise.resolve({ count, error: null });
         },
         maybeSingle() {
           if (failures.lookup === "throw") return Promise.reject(new Error("lookup unreachable for a@b.io"));
@@ -37,8 +47,24 @@ function fakeFrom(table: keyof typeof db) {
       return query;
     },
     insert(row: Row) {
+      // The live table is unique on (code, ip_hash).
+      if (db[table].some((other) => other.code === row.code && other.ip_hash === row.ip_hash)) {
+        return Promise.resolve({ error: { code: "23505", message: "duplicate key" } });
+      }
       db[table].push({ created_at: new Date().toISOString(), ...row });
       return Promise.resolve({ error: null });
+    },
+    update(patch: Row) {
+      return {
+        eq: (first: string, firstValue: unknown) => ({
+          eq: (second: string, secondValue: unknown) => {
+            for (const row of db[table]) {
+              if (row[first] === firstValue && row[second] === secondValue) Object.assign(row, patch);
+            }
+            return Promise.resolve({ error: null });
+          },
+        }),
+      };
     },
   };
 }
@@ -64,6 +90,7 @@ jest.mock("next/server", () => ({
 
 import { GET as getReferral } from "../../app/referral/route";
 import { GET as getInvite } from "../../app/ref/route";
+import { MAX_NEW_CLICK_ROWS_PER_IP_PER_HOUR as CAP } from "../../lib/referral-click";
 
 const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15";
 const hashOf = (ip: string) => createHash("sha256").update(`test-salt:${ip}`).digest("hex");
@@ -92,6 +119,7 @@ beforeEach(() => {
   mockFrom.mockImplementation(fakeFrom);
   mockAfterTasks.length = 0;
   delete failures.lookup;
+  delete failures.count;
   db.referral_codes = [{ code: "JESS10" }];
   db.profiles = [{ username: "sam_eats" }];
   db.referral_clicks = [];
@@ -157,6 +185,82 @@ describe("only links that exist are recorded", () => {
         const result = await visit("/referral?code=JESS10");
 
         expect(result).toEqual({ status: 302, location: "https://apps.apple.com/app/crumbify" });
+        expect(db.referral_clicks).toEqual([]);
+        expect(errorSpy).toHaveBeenCalledTimes(1);
+        expect(errorSpy.mock.calls.flat().join(" ")).not.toContain("a@b.io");
+      } finally {
+        errorSpy.mockRestore();
+      }
+    }
+  );
+});
+
+describe("new rows per visitor are capped", () => {
+  const usernames = Array.from({ length: CAP + 1 }, (_, i) => `friend_${i}`);
+
+  beforeEach(() => {
+    db.profiles = usernames.map((username) => ({ username }));
+  });
+
+  async function visitAll(names: string[]) {
+    for (const name of names) await visit(`/ref?u=${name}`);
+  }
+
+  it("is ten an hour", () => {
+    expect(CAP).toBe(10);
+  });
+
+  it("stops creating rows at the cap, with the same redirect", async () => {
+    const first = await visit(`/ref?u=${usernames[0]}`);
+    await visitAll(usernames.slice(1, CAP));
+    const over = await visit(`/ref?u=${usernames[CAP]}`);
+
+    expect(db.referral_clicks.map((r) => r.code)).toEqual(usernames.slice(0, CAP));
+    expect(over).toEqual(first);
+  });
+
+  it("counts codes and usernames against one allowance", async () => {
+    await visitAll(usernames.slice(0, CAP));
+    await visit("/referral?code=JESS10");
+    expect(db.referral_clicks).toHaveLength(CAP);
+  });
+
+  it("still moves an existing row forward for a repeat click at the cap", async () => {
+    await visitAll(usernames.slice(0, CAP));
+    const earlier = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    db.referral_clicks[0].created_at = earlier;
+
+    await visit(`/ref?u=${usernames[0]}`);
+
+    expect(db.referral_clicks).toHaveLength(CAP);
+    expect(Date.parse(String(db.referral_clicks[0].created_at))).toBeGreaterThan(Date.parse(earlier));
+  });
+
+  it("forgets rows older than an hour", async () => {
+    await visitAll(usernames.slice(0, CAP));
+    const old = new Date(Date.now() - 61 * 60 * 1000).toISOString();
+    for (const row of db.referral_clicks) row.created_at = old;
+
+    await visit(`/ref?u=${usernames[CAP]}`);
+
+    expect(db.referral_clicks).toHaveLength(CAP + 1);
+  });
+
+  it("is counted per address", async () => {
+    await visitAll(usernames.slice(0, CAP));
+    await visit(`/ref?u=${usernames[CAP]}`, { "x-real-ip": "5.6.7.8" });
+    expect(db.referral_clicks).toHaveLength(CAP + 1);
+  });
+
+  it.each(["error", "missing"] as const)(
+    "creates no row when the allowance cannot be read (%s)",
+    async (mode) => {
+      const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        failures.count = mode;
+        const result = await visit(`/ref?u=${usernames[0]}`);
+
+        expect(result).toEqual({ status: 302, location: "https://crumbify.co.uk/" });
         expect(db.referral_clicks).toEqual([]);
         expect(errorSpy).toHaveBeenCalledTimes(1);
         expect(errorSpy.mock.calls.flat().join(" ")).not.toContain("a@b.io");
