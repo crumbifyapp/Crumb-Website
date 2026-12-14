@@ -110,8 +110,8 @@ function AddCodeForm() {
     <section className="rounded-xl border border-crumb-teal/25 bg-black/25 p-4 sm:p-5">
       <h2 className="text-lg font-semibold text-crumb-teal">Add referral code</h2>
       <p className="mt-1 text-xs opacity-60">
-        Register a code before sharing it, so it shows up here even before the first
-        click.
+        Register a code before sharing it. Clicks are only counted for codes added
+        here.
       </p>
       <form action={createReferralCodeAction} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
