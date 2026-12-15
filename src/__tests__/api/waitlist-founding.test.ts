@@ -69,7 +69,7 @@ describe("GET /api/waitlist/founding", () => {
       remaining: 60,
       closed: false,
       capAvailable: true,
-    });
+    }, expect.anything());
   });
 
   it("marks closed true and remaining 0 once the live count has reached the live cap", async () => {
@@ -83,7 +83,7 @@ describe("GET /api/waitlist/founding", () => {
       remaining: 0,
       closed: true,
       capAvailable: true,
-    });
+    }, expect.anything());
   });
 
   it("returns 200 with capAvailable:false and neither `remaining` nor `closed` (but the real count) when the cap RPC fails", async () => {
@@ -186,6 +186,29 @@ describe("GET /api/waitlist/founding", () => {
     mockRpc.mockRejectedValue(new Error("network down"));
     await GET();
     expect(mockJson.mock.calls[0][1]?.status ?? 200).toBe(200);
+  });
+
+  it("lets the CDN answer repeat requests for a short time when the counter was read in full", async () => {
+    mockEq.mockResolvedValue({ count: 40 });
+    mockRpc.mockResolvedValue({ data: 100, error: null });
+
+    await GET();
+
+    expect(mockJson.mock.calls[0][1]).toEqual({
+      headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" },
+    });
+  });
+
+  it.each([
+    ["the count cannot be read", { count: null, error: { code: "X" } }, { data: 100, error: null }],
+    ["the cap cannot be read", { count: 5 }, { data: null, error: { message: "down" } }],
+  ])("never caches a degraded answer: %s", async (_name, countResult, capResult) => {
+    mockEq.mockResolvedValue(countResult);
+    mockRpc.mockResolvedValue(capResult);
+
+    await GET();
+
+    expect(mockJson.mock.calls[0][1]).toBeUndefined();
   });
 
   it("logs the reason on every failure path", async () => {

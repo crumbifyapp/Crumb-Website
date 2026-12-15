@@ -566,3 +566,13 @@ Lane: Claude sonnet writer, opus reviewer.
 - Deviations: none. The pre-existing lint errors (`__mocks__/framer-motion.js`, `src/components/legal/BackLink.tsx`) are outside this branch and were not touched.
 - Open: store installs are signed with the Play App Signing key, so App Links verify for Play installs only after the second entry lands (owner action, recorded in `public/.well-known/README.md`).
 - What recurring class did this work expose, and what automation now guards it? Placeholder config shipped to production (a literal `REPLACE_...` value passed every gate and failed silently at runtime). Guarded by the shape guard, which reads the real file and goes red on the placeholder, an empty list, a malformed fingerprint, or a wrong package or relation.
+
+## fix/referral-click-write rules (2026-12-14, lane: sonnet writer)
+
+- Decisions (existence): `/referral` records only codes present in `referral_codes`, stored in the registry spelling; `/ref` records only usernames present in `profiles`. Retired (inactive) codes still count, as before. Unregistered codes are no longer counted, so a creator code is registered before its link is shared (admin page copy says so).
+- Decisions (cap): `MAX_NEW_CLICK_ROWS_PER_IP_PER_HOUR = 10` new rows per address. Refreshing an existing row is not limited by it.
+- Decisions (failure): recording fails closed. The redirect never depends on it.
+- Decisions (timing): the write runs in `after()`, so known and unknown values answer alike.
+- Decisions (client address): `x-vercel-forwarded-for`, then `x-real-ip`, then `x-forwarded-for`. The hash format is unchanged.
+- Decisions (database): `supabase/migrations/20261214000000_referral_clicks_ip_hash_index.sql` is written, NOT applied. The app repo owns the live migrations.
+- Decisions (other routes): the admin session endpoint answers 400 to an unreadable body; a complete founding counter answer is held at the CDN for 30 seconds.
