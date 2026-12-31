@@ -58,7 +58,7 @@ const noteBoxStyle: React.CSSProperties = {
 
 export default function DeleteAccountPage() {
   return (
-    <LegalShell title="Delete Your Crumbify Account" updated="28 August 2026">
+    <LegalShell title="Delete Your Crumbify Account" updated="31 December 2026">
       <section style={sectionStyle}>
         <p style={bodyStyle}>
           You can permanently delete your Crumbify account and its associated data at any time.
@@ -130,7 +130,8 @@ export default function DeleteAccountPage() {
             can reconcile app-store subscriptions.
           </li>
           <li>
-            Aggregated or anonymised analytics that can no longer identify you.
+            Usage statistics and crash reports recorded under your random account ID,
+            without your name or email.
           </li>
           <li>
             We keep a record of the request email itself, so we can show we actioned your

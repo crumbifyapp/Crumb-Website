@@ -51,7 +51,7 @@ const sectionStyle: React.CSSProperties = {
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" updated="21 October 2026">
+    <LegalShell title="Privacy Policy" updated="31 December 2026">
       <section style={sectionStyle}>
         <h2 style={headingStyle}>1. Introduction</h2>
         <p style={bodyStyle}>
@@ -166,7 +166,9 @@ export default function PrivacyPage() {
             <span style={strongStyle}>Usage analytics:</span>{" "}
             Device and usage analytics about screens visited and features used in
             the App, collected via PostHog against a pseudonymous account ID
-            only (no names, emails, or review content), and EU-hosted. The
+            only (no names, emails, or review content), and EU-hosted. When an
+            event arrives, PostHog works out an approximate city and country
+            from the internet address. The address itself is not kept. The
             website separately collects anonymous performance metrics via
             Vercel Speed Insights.
           </li>
@@ -184,7 +186,7 @@ export default function PrivacyPage() {
             tier to your account. We never see or store your card details.
           </li>
           <li>
-            <span style={strongStyle}>Referral link visits:</span>{" "}
+            <span style={strongStyle}>Referral and invite link visits:</span>{" "}
             See section 9 below.
           </li>
         </ul>
@@ -214,7 +216,7 @@ export default function PrivacyPage() {
           <li>Process reports submitted by users about inappropriate content or behaviour.</li>
           <li>Show ads to free-tier users via Google AdMob, personalised only if you consent (see the Advertising section).</li>
           <li>Grant and manage Crumbify Premium and founding-member access.</li>
-          <li>Measure referral-link effectiveness (see section 9).</li>
+          <li>Measure creator links and credit invite links (see section 9).</li>
           <li>Improve and maintain the App and Site.</li>
         </ul>
       </section>
@@ -346,16 +348,25 @@ export default function PrivacyPage() {
       </section>
 
       <section style={sectionStyle}>
-        <h2 style={headingStyle}>9. Referral Link Tracking</h2>
+        <h2 style={headingStyle}>9. Referral and Invite Links</h2>
         <p style={bodyStyle}>
           Some creators share tracking links in the form crumbify.co.uk/referral?code=CODE.
           When someone visits such a link, we record the referral code and the visitor&apos;s
-          device platform (iOS, Android, or other), and store a salted SHA-256 hash of the
-          visitor&apos;s IP address before redirecting them to the relevant app store. The raw
+          device platform (iOS, Android, or other), store a salted SHA-256 hash of the
+          visitor&apos;s IP address, and redirect them to the relevant app store. The raw
           IP address is never stored, only the hash, and only one record is kept per unique
-          visitor per code. We use this solely to measure how many people a creator&apos;s link
-          brings in, on the basis of our legitimate interest in measuring marketing
-          effectiveness.
+          visitor per code. We use this solely for creator links, to measure how many people
+          a creator&apos;s link brings in, on the basis of our legitimate interest in
+          measuring marketing effectiveness.
+        </p>
+        <p style={bodyStyle}>
+          Crumbify users can also share an invite link in the form
+          crumbify.co.uk/ref?u=USERNAME. When someone opens one on this website, we record
+          the username in the link, the visitor&apos;s device platform, the time, and the
+          same salted hash of the IP address. If someone creates an account from the same
+          network within 24 hours, we may use this record to ask whether that user invited
+          them, on the basis of our legitimate interest in crediting invites. The raw IP
+          address is never stored.
         </p>
       </section>
 
@@ -366,7 +377,7 @@ export default function PrivacyPage() {
           cookie for the admin area, valid for one hour and never set for
           ordinary visitors. We also use cookieless Vercel Speed Insights for
           performance metrics and the salted IP hash described in section 9 for
-          referral-link measurement. We do not use any advertising or tracking
+          referral and invite links. We do not use any advertising or tracking
           cookies on the website, and we do not send marketing email, other
           than the single launch notification waitlist members signed up for.
         </p>
@@ -401,8 +412,8 @@ export default function PrivacyPage() {
           We rely on different legal bases depending on the processing: your
           contract with us to provide the App, your consent for optional
           features such as contacts matching, location, and personalised ads,
-          and our legitimate interests for security, moderation, and measuring
-          marketing effectiveness. Under GDPR and UK data protection law, you
+          and our legitimate interests for security, moderation, measuring
+          marketing effectiveness, and crediting invites. Under GDPR and UK data protection law, you
           have the right to:
         </p>
         <ul style={listStyle}>
@@ -465,7 +476,7 @@ export default function PrivacyPage() {
           <li>Trial-ending reminder scheduling records: 30 days.</li>
           <li>Founding-member emails: retained while the founding benefit exists, so the tier can unlock when you sign up with that email, or be restored by verifying it if you signed up with Apple&apos;s Hide My Email.</li>
           <li>Pre-launch waitlist emails: kept until you ask us to delete them; contact us any time to be removed.</li>
-          <li>Referral-link records: kept as a salted IP hash (never reversible to an address) for up to 12 months from the click, then deleted.</li>
+          <li>Referral and invite link records: kept with a salted hash of the IP address, which we do not turn back into an address, for up to 12 months from the most recent click, then deleted.</li>
           <li>Sentry session replays (masked): 90 days.</li>
           <li>
             When you delete your account, your cloud data is removed as
