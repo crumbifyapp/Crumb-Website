@@ -51,7 +51,7 @@ const sectionStyle: React.CSSProperties = {
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" updated="21 October 2026">
+    <LegalShell title="Privacy Policy" updated="31 December 2026">
       <section style={sectionStyle}>
         <h2 style={headingStyle}>1. Introduction</h2>
         <p style={bodyStyle}>
@@ -149,12 +149,37 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span style={strongStyle}>Location:</span>{" "}
-            With your permission, we read your approximate device location in
-            the foreground to power the Discover map and to search nearby places
-            via Google Places. Your coordinates are sent to our servers only to
-            run that search and are not stored there, and the last location fix
-            is cached on your device for up to 7 days. Location permission is
-            optional and is only ever requested once, during onboarding.
+            With your permission, we read your device location while you use the
+            App, to show the Discover map and to find places near you. When you
+            search for places, browse the map or start a Group Pick, the App can
+            send a position to our server: your device location, or the spot or
+            place you are looking at. It can be as exact as your device reports
+            it. Our server passes it on to Google Places to run the
+            search. We do not store that position with your account. A Group Pick saves the places it offers and who started it.
+            Your group can see those places, which may be near where you were.
+            Others can learn a rough or exact place too. Your phone&apos;s own map
+            and address services (Apple or Google) can get your position, to show
+            the map and to turn a position into a town or city. Our ad and usage
+            services work out your rough area from the internet address, and
+            Google may use it to choose ads. The places returned by a
+            stored search can still show roughly where you looked (see Searches
+            below). Our server may keep Google&apos;s list of places for a map
+            area, with nothing that says who asked. Your town or city and country
+            can be saved on your profile. The last location fix is cached on your
+            device for up to 7 days. The App asks for this permission when it needs
+            it, for example during sign up, on Home or for a Group Pick. You can say
+            no and still use the App.
+          </li>
+          <li>
+            <span style={strongStyle}>Searches:</span>{" "}
+            When you search for places in Discover with a position, or the App looks
+            up similar places, we store the search with your account ID: the
+            search text (what you typed, or the words the App searched for, such
+            as a cuisine), the places returned, how they were ordered, and the
+            date and time. We use this to compare ways of finding and ordering
+            results, so we can improve search. A daily clean up deletes each of
+            these records once it is more than 31 days old, and deleting your
+            account removes them.
           </li>
           <li>
             <span style={strongStyle}>Advertising identifiers:</span>{" "}
@@ -166,7 +191,10 @@ export default function PrivacyPage() {
             <span style={strongStyle}>Usage analytics:</span>{" "}
             Device and usage analytics about screens visited and features used in
             the App, collected via PostHog against a pseudonymous account ID
-            only (no names, emails, or review content), and EU-hosted. The
+            only (no names, emails, or review content), and EU-hosted. When an
+            event arrives, PostHog works out your rough area from the internet
+            address, such as country, city, postcode area and a rough point on the
+            map. The address itself is not kept. The
             website separately collects anonymous performance metrics via
             Vercel Speed Insights.
           </li>
@@ -184,7 +212,7 @@ export default function PrivacyPage() {
             tier to your account. We never see or store your card details.
           </li>
           <li>
-            <span style={strongStyle}>Referral link visits:</span>{" "}
+            <span style={strongStyle}>Referral and invite link visits:</span>{" "}
             See section 9 below.
           </li>
         </ul>
@@ -214,7 +242,7 @@ export default function PrivacyPage() {
           <li>Process reports submitted by users about inappropriate content or behaviour.</li>
           <li>Show ads to free-tier users via Google AdMob, personalised only if you consent (see the Advertising section).</li>
           <li>Grant and manage Crumbify Premium and founding-member access.</li>
-          <li>Measure referral-link effectiveness (see section 9).</li>
+          <li>Measure creator links and credit invite links (see section 9).</li>
           <li>Improve and maintain the App and Site.</li>
         </ul>
       </section>
@@ -261,7 +289,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span style={strongStyle}>Google Places:</span>{" "}
-            Used to search for and fetch restaurant details (photos, ratings, addresses) when you add a place or use Discover.
+            Used to search for and fetch restaurant details (photos, ratings, addresses) when you add a place or use Discover. It receives the search text and, when there is one, a position.
           </li>
           <li>
             <span style={strongStyle}>Google Vision API:</span>{" "}
@@ -346,16 +374,27 @@ export default function PrivacyPage() {
       </section>
 
       <section style={sectionStyle}>
-        <h2 style={headingStyle}>9. Referral Link Tracking</h2>
+        <h2 style={headingStyle}>9. Referral and Invite Links</h2>
         <p style={bodyStyle}>
           Some creators share tracking links in the form crumbify.co.uk/referral?code=CODE.
           When someone visits such a link, we record the referral code and the visitor&apos;s
-          device platform (iOS, Android, or other), and store a salted SHA-256 hash of the
-          visitor&apos;s IP address before redirecting them to the relevant app store. The raw
+          device platform (iOS, Android, or other), store a salted SHA-256 hash of the
+          visitor&apos;s IP address, and redirect them to the relevant app store. The raw
           IP address is never stored, only the hash, and only one record is kept per unique
-          visitor per code. We use this solely to measure how many people a creator&apos;s link
-          brings in, on the basis of our legitimate interest in measuring marketing
-          effectiveness.
+          visitor per code. We use this solely for creator links, to measure how many people
+          a creator&apos;s link brings in, on the basis of our legitimate interest in
+          measuring marketing effectiveness.
+        </p>
+        <p style={bodyStyle}>
+          Crumbify users can also share an invite link in the form
+          crumbify.co.uk/ref?u=USERNAME. When someone opens one on this website, we record
+          the username in the link, the kind of device, the time, and a scrambled code made
+          from the internet address. If someone joins within 24 hours using the same
+          internet connection, we may show them the username and photo of the person whose
+          link it was and ask whether that person invited them. If they say yes, we link
+          the two accounts and the inviter may get a reward. We do this on the basis of our
+          legitimate interest in crediting invites. The internet address itself is never
+          stored.
         </p>
       </section>
 
@@ -366,7 +405,7 @@ export default function PrivacyPage() {
           cookie for the admin area, valid for one hour and never set for
           ordinary visitors. We also use cookieless Vercel Speed Insights for
           performance metrics and the salted IP hash described in section 9 for
-          referral-link measurement. We do not use any advertising or tracking
+          referral and invite links. We do not use any advertising or tracking
           cookies on the website, and we do not send marketing email, other
           than the single launch notification waitlist members signed up for.
         </p>
@@ -401,14 +440,22 @@ export default function PrivacyPage() {
           We rely on different legal bases depending on the processing: your
           contract with us to provide the App, your consent for optional
           features such as contacts matching, location, and personalised ads,
-          and our legitimate interests for security, moderation, and measuring
-          marketing effectiveness. Under GDPR and UK data protection law, you
+          and our legitimate interests for security, moderation, measuring
+          marketing effectiveness, crediting invites, improving search, and
+          understanding how the App is used and fixing it. Under GDPR and UK data protection law, you
           have the right to:
         </p>
         <ul style={listStyle}>
           <li>Access all data we hold about you.</li>
           <li>Request correction of inaccurate data.</li>
-          <li>Request deletion of your account and all associated data.</li>
+          <li>
+            Ask us to delete your account and its data. Some records are kept, as
+            our{" "}
+            <a href="/delete-account" style={linkStyle}>
+              delete account page
+            </a>{" "}
+            says.
+          </li>
           <li>Object to processing of your data.</li>
           <li>Withdraw consent for optional data collection at any time.</li>
           <li>Request that we restrict processing of your data in certain circumstances.</li>
@@ -456,6 +503,8 @@ export default function PrivacyPage() {
           <li>Account data is retained until you delete your account.</li>
           <li>Date of birth: kept for as long as your account exists, deleted with your account.</li>
           <li>Import history (the shared link, the resolved place, and the status): while your account exists.</li>
+          <li>Stored place searches (the search text, the places returned, how they were ordered and the time, with your account ID): deleted by a daily clean up once more than 31 days old, or when you delete your account.</li>
+          <li>Request limit records (your account ID, the kind of request and the time): about 3 days, also after you delete your account. Daily totals: up to 400 days, or until you delete your account.</li>
           <li>Contact hashes sent during the find-friends check: not stored; only a record that a check happened (your account and the time) is kept, to limit how often it can run. A one-way hash of your own sign-up email is kept while your account exists so other people can find you.</li>
           <li>Push notification token: while notifications are enabled, removed when you turn them off.</li>
           <li>Notification history (a record of notifications we sent you): while your account exists.</li>
@@ -465,7 +514,8 @@ export default function PrivacyPage() {
           <li>Trial-ending reminder scheduling records: 30 days.</li>
           <li>Founding-member emails: retained while the founding benefit exists, so the tier can unlock when you sign up with that email, or be restored by verifying it if you signed up with Apple&apos;s Hide My Email.</li>
           <li>Pre-launch waitlist emails: kept until you ask us to delete them; contact us any time to be removed.</li>
-          <li>Referral-link records: kept as a salted IP hash (never reversible to an address) for up to 12 months from the click, then deleted.</li>
+          <li>Referral and invite link records: kept with a scrambled code made from the internet address, which we do not turn back into an address, for up to 12 months from the most recent click, then deleted.</li>
+          <li>Usage statistics: up to 12 months.</li>
           <li>Sentry session replays (masked): 90 days.</li>
           <li>
             When you delete your account, your cloud data is removed as

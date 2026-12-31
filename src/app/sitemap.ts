@@ -7,9 +7,9 @@ import { SITE_URL } from "@/lib/seo";
 const LAST_MODIFIED = {
   home: new Date("2026-10-29"),
   support: new Date("2026-10-16"),
-  privacy: new Date("2026-10-22"),
+  privacy: new Date("2026-12-31"),
   terms: new Date("2026-10-22"),
-  deleteAccount: new Date("2026-10-16"),
+  deleteAccount: new Date("2026-12-31"),
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

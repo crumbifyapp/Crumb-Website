@@ -58,7 +58,7 @@ const noteBoxStyle: React.CSSProperties = {
 
 export default function DeleteAccountPage() {
   return (
-    <LegalShell title="Delete Your Crumbify Account" updated="28 August 2026">
+    <LegalShell title="Delete Your Crumbify Account" updated="31 December 2026">
       <section style={sectionStyle}>
         <p style={bodyStyle}>
           You can permanently delete your Crumbify account and its associated data at any time.
@@ -105,11 +105,12 @@ export default function DeleteAccountPage() {
           <li>Collections you created and their cover photos</li>
           <li>The hashed identifiers used for contact matching</li>
           <li>Your push notification token</li>
+          <li>Stored place searches and daily request totals</li>
           <li>Your login account</li>
         </ul>
         <div style={noteBoxStyle}>
           Deletion cascades across our database, so removing your account removes the data
-          tied to it. Photos you uploaded (avatars, feed post photos, collection covers, and
+          tied to it, apart from what is listed under What we keep. Photos you uploaded (avatars, feed post photos, collection covers, and
           group photos) are deleted from storage as part of the same flow. If you signed in
           with Apple, we also ask Apple to revoke the Sign in with Apple connection for
           Crumbify as part of deletion.
@@ -130,7 +131,16 @@ export default function DeleteAccountPage() {
             can reconcile app-store subscriptions.
           </li>
           <li>
-            Aggregated or anonymised analytics that can no longer identify you.
+            Usage statistics with your rough area (country, city, postcode area and a
+            rough point) for up to 12 months, crash reports, and screen recordings
+            with text and pictures hidden, under a random account ID, without your
+            name or email. Screen recordings are kept for 90 days.
+          </li>
+          <li>Reports about content or users.</li>
+          <li>Request limit records, for about 3 days.</li>
+          <li>
+            Records of clicks on your invite link, which include your username, for
+            up to 12 months.
           </li>
           <li>
             We keep a record of the request email itself, so we can show we actioned your
