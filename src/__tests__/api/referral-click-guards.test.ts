@@ -195,6 +195,24 @@ describe("only links that exist are recorded", () => {
   );
 });
 
+describe("only page visits are counted", () => {
+  const from = (dest: string) => ({ "x-real-ip": "1.2.3.4", "sec-fetch-dest": dest });
+
+  it.each([
+    ["/referral?code=JESS10", "image"],
+    ["/ref?u=sam_eats", "iframe"],
+  ])("writes nothing for %s loaded as %s, with the same redirect", async (path, dest) => {
+    const embedded = await visit(path, from(dest));
+    expect(db.referral_clicks).toEqual([]);
+    expect(embedded).toEqual(await visit(path));
+  });
+
+  it("records a request for a document", async () => {
+    await visit("/ref?u=sam_eats", from("document"));
+    expect(db.referral_clicks).toHaveLength(1);
+  });
+});
+
 describe("new rows per visitor are capped", () => {
   const usernames = Array.from({ length: CAP + 1 }, (_, i) => `friend_${i}`);
 
@@ -279,6 +297,11 @@ describe("client address used for ip_hash", () => {
       expect(db.referral_clicks.map((r) => r.ip_hash)).toEqual([hashOf("203.0.113.7")]);
     }
   );
+
+  it("takes x-vercel-forwarded-for over a different x-real-ip", async () => {
+    await visit("/ref?u=sam_eats", { "x-real-ip": "198.51.100.9", "x-vercel-forwarded-for": "203.0.113.7" });
+    expect(db.referral_clicks.map((r) => r.ip_hash)).toEqual([hashOf("203.0.113.7")]);
+  });
 
   it("falls back to the first x-forwarded-for entry", async () => {
     await visit("/ref?u=sam_eats", { "x-forwarded-for": "203.0.113.7, 10.0.0.1" });

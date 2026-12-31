@@ -39,6 +39,10 @@ const mockJson = NextResponse.json as jest.Mock;
 // --- Route under test ---
 import { GET } from "../../app/api/waitlist/founding/route";
 
+function get(query = "") {
+  return GET({ url: `https://crumbify.co.uk/api/waitlist/founding${query}` } as unknown as Request);
+}
+
 describe("GET /api/waitlist/founding", () => {
   let errorSpy: jest.SpyInstance;
 
@@ -62,7 +66,7 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue({ count: 40 });
     mockRpc.mockResolvedValue({ data: 100, error: null });
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({
       count: 40,
@@ -76,7 +80,7 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue({ count: 100 });
     mockRpc.mockResolvedValue({ data: 100, error: null });
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({
       count: 100,
@@ -90,7 +94,7 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue({ count: 42 });
     mockRpc.mockResolvedValue({ data: null, error: { message: "permission denied" } });
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({ count: 42, capAvailable: false });
     const [body, init] = mockJson.mock.calls[0];
@@ -103,7 +107,7 @@ describe("GET /api/waitlist/founding", () => {
   it("returns 200 with capAvailable:false and no `count`, `remaining`, or `closed` when the waitlist count read returns an error", async () => {
     mockEq.mockResolvedValue({ count: null, error: { message: "permission denied" } });
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({ capAvailable: false });
     const [body, init] = mockJson.mock.calls[0];
@@ -116,7 +120,7 @@ describe("GET /api/waitlist/founding", () => {
   it("omits count when the read has no error but also no count", async () => {
     mockEq.mockResolvedValue({ count: null, error: null, status: 200 });
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({ capAvailable: false });
     expect(errorSpy).toHaveBeenCalledWith(
@@ -129,7 +133,7 @@ describe("GET /api/waitlist/founding", () => {
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({ capAvailable: false });
     expect(mockFrom).not.toHaveBeenCalled();
@@ -141,7 +145,7 @@ describe("GET /api/waitlist/founding", () => {
   it("returns 200 and logs a redacted failure when the waitlist count read rejects", async () => {
     mockEq.mockRejectedValue(new Error("network response included an email"));
 
-    await GET();
+    await get();
 
     expect(mockJson).toHaveBeenCalledWith({ capAvailable: false });
     expect(errorSpy).toHaveBeenCalledWith(
@@ -157,7 +161,7 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue({ count: 999 });
     mockRpc.mockResolvedValue({ data: null, error: { message: "permission denied" } });
 
-    await GET();
+    await get();
 
     const [degradedBody] = mockJson.mock.calls[0];
     expect(degradedBody).not.toHaveProperty("closed");
@@ -167,7 +171,7 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue({ count: 999 });
     mockRpc.mockResolvedValue({ data: 100, error: null });
 
-    await GET();
+    await get();
 
     const [successBody] = mockJson.mock.calls[0];
     expect(successBody).toHaveProperty("closed", true);
@@ -175,7 +179,7 @@ describe("GET /api/waitlist/founding", () => {
 
   it("never returns a 503 or any non-200 status, on any failure path", async () => {
     delete process.env.SUPABASE_URL;
-    await GET();
+    await get();
     expect(mockJson.mock.calls[0][1]?.status ?? 200).toBe(200);
 
     jest.clearAllMocks();
@@ -184,7 +188,7 @@ describe("GET /api/waitlist/founding", () => {
     process.env.SUPABASE_SERVICE_ROLE_KEY = "test-key";
     mockEq.mockResolvedValue({ count: 5 });
     mockRpc.mockRejectedValue(new Error("network down"));
-    await GET();
+    await get();
     expect(mockJson.mock.calls[0][1]?.status ?? 200).toBe(200);
   });
 
@@ -192,7 +196,7 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue({ count: 40 });
     mockRpc.mockResolvedValue({ data: 100, error: null });
 
-    await GET();
+    await get();
 
     expect(mockJson.mock.calls[0][1]).toEqual({
       headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" },
@@ -206,14 +210,21 @@ describe("GET /api/waitlist/founding", () => {
     mockEq.mockResolvedValue(countResult);
     mockRpc.mockResolvedValue(capResult);
 
-    await GET();
+    await get();
 
     expect(mockJson.mock.calls[0][1]).toBeUndefined();
   });
 
+  it.each(["?t=1", "?"])("answers 400 to %s without touching the database", async (query) => {
+    await get(query);
+
+    expect(mockCreateClient).not.toHaveBeenCalled();
+    expect(mockJson.mock.calls[0][1]).toEqual({ status: 400 });
+  });
+
   it("logs the reason on every failure path", async () => {
     delete process.env.SUPABASE_URL;
-    await GET();
+    await get();
     expect(errorSpy).toHaveBeenCalled();
   });
 });
