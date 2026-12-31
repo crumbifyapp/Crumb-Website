@@ -137,6 +137,7 @@ export default function DeleteAccountPage() {
             kept for 90 days.
           </li>
           <li>Reports about content or users.</li>
+          <li>Request limit records, for about 3 days.</li>
           <li>
             Records of clicks on your invite link, which include your username, for
             up to 12 months.

@@ -155,20 +155,20 @@ export default function PrivacyPage() {
             send a position to our server: your device location, or the spot or
             place you are looking at. It can be as exact as your device reports
             it. Our server passes it on to Google Places to run the
-            search. A Group Pick saves the places it offers and who started it.
+            search. We do not store that position with your account. A Group Pick saves the places it offers and who started it.
             Your group can see those places, which may be near where you were.
             Others can learn a rough or exact place too. Your phone&apos;s own map
             and address services (Apple or Google) can get your position, to show
             the map and to turn a position into a town or city. Our ad and usage
             services work out your rough area from the internet address, and
-            Google may use it to choose ads. We do
-            not store that position with your account. The places returned by a
+            Google may use it to choose ads. The places returned by a
             stored search can still show roughly where you looked (see Searches
             below). Our server may keep Google&apos;s list of places for a map
             area, with nothing that says who asked. Your town or city and country
             can be saved on your profile. The last location fix is cached on your
-            device for up to 7 days. Location permission is optional and is only
-            ever requested once, during onboarding.
+            device for up to 7 days. The App asks for this permission when it needs
+            it, for example during sign up, on Home or for a Group Pick. You can say
+            no and still use the App.
           </li>
           <li>
             <span style={strongStyle}>Searches:</span>{" "}
