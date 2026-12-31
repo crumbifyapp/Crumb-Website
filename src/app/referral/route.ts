@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { isValidReferralCode } from "@/lib/referral-code";
 import {
   detectPlatform,
@@ -27,7 +27,8 @@ export async function GET(request: Request) {
   }
 
   const platform = detectPlatform(request.headers.get("user-agent"));
-  await recordReferralClick(request, code, platform);
+  // Runs after the response is sent, so the redirect is the same whether or not the code exists.
+  after(() => recordReferralClick(request, { kind: "code", value: code }, platform));
 
   const destination = resolveDestination(platform);
   return NextResponse.redirect(new URL(destination, request.url), 302);

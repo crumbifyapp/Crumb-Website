@@ -77,7 +77,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const { accessToken } = await req.json();
+  const body = (await req.json().catch(() => null)) as { accessToken?: unknown } | null;
+  const accessToken = body?.accessToken;
   if (!accessToken || typeof accessToken !== 'string') {
     return NextResponse.json({ error: 'missing token' }, { status: 400 });
   }

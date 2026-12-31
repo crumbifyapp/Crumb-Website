@@ -126,6 +126,19 @@ describe("admin session origin protection", () => {
     expect(response).toEqual(expect.objectContaining({ status: 200 }));
   });
 
+  it.each([
+    ["is not JSON", () => Promise.reject(new SyntaxError("Unexpected token"))],
+    ["is JSON null", () => Promise.resolve(null)],
+  ])("answers 400 and sets no cookie when the body %s", async (_name, readBody) => {
+    const request = makeRequest({ origin: "https://crumbify.co.uk", referer: null });
+    (request.json as jest.Mock).mockImplementation(readBody);
+
+    await POST(request);
+
+    expect(mockJson).toHaveBeenCalledWith({ error: "missing token" }, { status: 400 });
+    expect(mockCookieSet).not.toHaveBeenCalled();
+  });
+
   describe("production preview origins (Vercel builds every non-production branch with NODE_ENV=production)", () => {
     beforeEach(() => {
       mutableEnv.NODE_ENV = "production";

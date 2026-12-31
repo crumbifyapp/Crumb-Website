@@ -2,9 +2,13 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getFoundingCap } from "@/lib/founding-cap";
 
+// This endpoint is public and reads the database twice per call, so a complete answer is held at
+// the CDN briefly. The counter can lag by up to a minute; degraded answers are never held.
+const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" };
+
 /**
  * Public founding-availability endpoint, read by FoundingSection.tsx on the
- * landing page. Always responds 200 - this is a display surface, not a
+ * landing page. A request with a query string gets 400; every other one gets 200 - this is a display surface, not a
  * grant/deny decision, so it degrades rather than refuses (unlike the
  * webhook's deactivation check, which fails closed). It never invents a
  * value: `count` is present only when the live row count was actually read;
@@ -15,7 +19,12 @@ import { getFoundingCap } from "@/lib/founding-cap";
  * routes to Stripe, whose own payment-link deactivation and the SQL grant
  * check are the real gates, not this endpoint.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  // The site calls this without a query string; refuse any other form before reading anything.
+  if (request.url.includes("?")) {
+    return NextResponse.json({ error: "Query strings are not accepted" }, { status: 400 });
+  }
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -55,7 +64,10 @@ export async function GET() {
     const remaining = Math.max(0, cap - safeCount);
     const closed = safeCount >= cap;
 
-    return NextResponse.json({ count: safeCount, remaining, closed, capAvailable: true });
+    return NextResponse.json(
+      { count: safeCount, remaining, closed, capAvailable: true },
+      { headers: CACHE_HEADERS }
+    );
   } catch {
     console.error(
       "Founding availability degraded: cap unavailable:",
