@@ -35,6 +35,15 @@ export type ReferralTarget =
 export const MAX_NEW_CLICK_ROWS_PER_IP_PER_HOUR = 10;
 const NEW_ROW_WINDOW_MS = 60 * 60 * 1000;
 
+const DATABASE_TIMEOUT_MS = 3000;
+
+/** fetch that gives up after DATABASE_TIMEOUT_MS, still honouring a signal the caller passed. */
+const fetchWithTimeout: typeof fetch = (input, init) => {
+  const timeout = AbortSignal.timeout(DATABASE_TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  return fetch(input, { ...init, signal });
+};
+
 /** Postgres unique_violation: this visitor already clicked this code. */
 const UNIQUE_VIOLATION = "23505";
 
@@ -119,7 +128,8 @@ async function refreshClick(
 }
 
 /**
- * Records one referral click for `target` (already shape-checked by the caller).
+ * Records one referral click for `target` (already shape-checked by the caller). A request made for
+ * something other than a page (Sec-Fetch-Dest present and not "document") is not a visit.
  * Never throws: a missing config, an unknown address or target, or a Supabase failure is logged
  * (redacted) or skipped silently.
  */
@@ -128,6 +138,9 @@ export async function recordReferralClick(
   target: ReferralTarget,
   platform: Platform
 ): Promise<void> {
+  const destination = request.headers.get("sec-fetch-dest");
+  if (destination !== null && destination !== "document") return;
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const salt = process.env.REFERRAL_IP_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -138,7 +151,7 @@ export async function recordReferralClick(
   try {
     const ipHash = hashIp(clientIp, salt);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supabase = createClient<any>(url, key);
+    const supabase = createClient<any>(url, key, { global: { fetch: fetchWithTimeout } });
     const code = await findClickKey(supabase, target);
     if (code === null) return;
     if (await mayCreateRow(supabase, ipHash)) {

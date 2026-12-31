@@ -8,7 +8,7 @@ const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=30, stale-while-reval
 
 /**
  * Public founding-availability endpoint, read by FoundingSection.tsx on the
- * landing page. Always responds 200 - this is a display surface, not a
+ * landing page. A request with a query string gets 400; every other one gets 200 - this is a display surface, not a
  * grant/deny decision, so it degrades rather than refuses (unlike the
  * webhook's deactivation check, which fails closed). It never invents a
  * value: `count` is present only when the live row count was actually read;
@@ -19,7 +19,12 @@ const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=30, stale-while-reval
  * routes to Stripe, whose own payment-link deactivation and the SQL grant
  * check are the real gates, not this endpoint.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  // The site calls this without a query string; refuse any other form before reading anything.
+  if (request.url.includes("?")) {
+    return NextResponse.json({ error: "Query strings are not accepted" }, { status: 400 });
+  }
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
