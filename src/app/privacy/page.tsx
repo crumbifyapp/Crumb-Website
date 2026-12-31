@@ -154,7 +154,14 @@ export default function PrivacyPage() {
             search for places, browse the map or start a Group Pick, the App can
             send a position to our server: your device location, or the spot or
             place you are looking at. It can be as exact as your device reports
-            it. Our server passes it on to Google Places to run the search. We do
+            it. Our server passes it on to Google Places to run the
+            search. A Group Pick saves the places it offers and who started it.
+            Your group can see those places, which may be near where you were.
+            Others can learn a rough or exact place too. Your phone&apos;s own map
+            and address services (Apple or Google) can get your position, to show
+            the map and to turn a position into a town or city. Our ad and usage
+            services work out your rough area from the internet address, and
+            Google may use it to choose ads. We do
             not store that position with your account. The places returned by a
             stored search can still show roughly where you looked (see Searches
             below). Our server may keep Google&apos;s list of places for a map
@@ -165,8 +172,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span style={strongStyle}>Searches:</span>{" "}
-            When you search for places in Discover, or the App looks up similar
-            places for you, we can store the search with your account ID: the
+            When you search for places in Discover with a position, or the App looks
+            up similar places, we store the search with your account ID: the
             search text (what you typed, or the words the App searched for, such
             as a cuisine), the places returned, how they were ordered, and the
             date and time. We use this to compare ways of finding and ordering
@@ -185,7 +192,7 @@ export default function PrivacyPage() {
             Device and usage analytics about screens visited and features used in
             the App, collected via PostHog against a pseudonymous account ID
             only (no names, emails, or review content), and EU-hosted. When an
-            event arrives, PostHog works out an approximate city and country
+            event arrives, PostHog works out your rough area, such as city and country,
             from the internet address. The address itself is not kept. The
             website separately collects anonymous performance metrics via
             Vercel Speed Insights.
@@ -380,11 +387,13 @@ export default function PrivacyPage() {
         <p style={bodyStyle}>
           Crumbify users can also share an invite link in the form
           crumbify.co.uk/ref?u=USERNAME. When someone opens one on this website, we record
-          the username in the link, the visitor&apos;s device platform, the time, and the
-          same salted hash of the IP address. If someone creates an account from the same
-          network within 24 hours, we may use this record to ask whether that user invited
-          them, on the basis of our legitimate interest in crediting invites. The raw IP
-          address is never stored.
+          the username in the link, the kind of device, the time, and a scrambled code made
+          from the internet address. If someone joins within 24 hours using the same
+          internet connection, we may show them the username and photo of the person whose
+          link it was and ask whether that person invited them. If they say yes, we link
+          the two accounts and the inviter may get a reward. We do this on the basis of our
+          legitimate interest in crediting invites. The internet address itself is never
+          stored.
         </p>
       </section>
 
@@ -431,13 +440,21 @@ export default function PrivacyPage() {
           contract with us to provide the App, your consent for optional
           features such as contacts matching, location, and personalised ads,
           and our legitimate interests for security, moderation, measuring
-          marketing effectiveness, crediting invites, and improving search. Under GDPR and UK data protection law, you
+          marketing effectiveness, crediting invites, improving search, and
+          understanding how the App is used and fixing it. Under GDPR and UK data protection law, you
           have the right to:
         </p>
         <ul style={listStyle}>
           <li>Access all data we hold about you.</li>
           <li>Request correction of inaccurate data.</li>
-          <li>Request deletion of your account and all associated data.</li>
+          <li>
+            Ask us to delete your account and its data. Some records are kept, as
+            our{" "}
+            <a href="/delete-account" style={linkStyle}>
+              delete account page
+            </a>{" "}
+            says.
+          </li>
           <li>Object to processing of your data.</li>
           <li>Withdraw consent for optional data collection at any time.</li>
           <li>Request that we restrict processing of your data in certain circumstances.</li>
@@ -486,7 +503,7 @@ export default function PrivacyPage() {
           <li>Date of birth: kept for as long as your account exists, deleted with your account.</li>
           <li>Import history (the shared link, the resolved place, and the status): while your account exists.</li>
           <li>Stored place searches (the search text, the places returned, how they were ordered and the time, with your account ID): deleted by a daily clean up once more than 31 days old, or when you delete your account.</li>
-          <li>Request limit records (your account ID, the kind of request and the time): 48 hours, then daily totals for up to 400 days.</li>
+          <li>Request limit records (your account ID, the kind of request and the time): about 3 days, also after you delete your account. Daily totals: up to 400 days, or until you delete your account.</li>
           <li>Contact hashes sent during the find-friends check: not stored; only a record that a check happened (your account and the time) is kept, to limit how often it can run. A one-way hash of your own sign-up email is kept while your account exists so other people can find you.</li>
           <li>Push notification token: while notifications are enabled, removed when you turn them off.</li>
           <li>Notification history (a record of notifications we sent you): while your account exists.</li>
@@ -496,7 +513,7 @@ export default function PrivacyPage() {
           <li>Trial-ending reminder scheduling records: 30 days.</li>
           <li>Founding-member emails: retained while the founding benefit exists, so the tier can unlock when you sign up with that email, or be restored by verifying it if you signed up with Apple&apos;s Hide My Email.</li>
           <li>Pre-launch waitlist emails: kept until you ask us to delete them; contact us any time to be removed.</li>
-          <li>Referral and invite link records: kept with a salted hash of the IP address, which we do not turn back into an address, for up to 12 months from the most recent click, then deleted.</li>
+          <li>Referral and invite link records: kept with a scrambled code made from the internet address, which we do not turn back into an address, for up to 12 months from the most recent click, then deleted.</li>
           <li>Sentry session replays (masked): 90 days.</li>
           <li>
             When you delete your account, your cloud data is removed as

@@ -110,7 +110,7 @@ export default function DeleteAccountPage() {
         </ul>
         <div style={noteBoxStyle}>
           Deletion cascades across our database, so removing your account removes the data
-          tied to it. Photos you uploaded (avatars, feed post photos, collection covers, and
+          tied to it, apart from what is listed under What we keep. Photos you uploaded (avatars, feed post photos, collection covers, and
           group photos) are deleted from storage as part of the same flow. If you signed in
           with Apple, we also ask Apple to revoke the Sign in with Apple connection for
           Crumbify as part of deletion.
@@ -131,8 +131,15 @@ export default function DeleteAccountPage() {
             can reconcile app-store subscriptions.
           </li>
           <li>
-            Usage statistics and crash reports recorded under your random account ID,
-            without your name or email.
+            Usage statistics with your rough area (such as city and country), crash
+            reports, and screen recordings with text and pictures hidden, under a
+            random account ID, without your name or email. Screen recordings are
+            kept for 90 days.
+          </li>
+          <li>Reports about content or users.</li>
+          <li>
+            Records of clicks on your invite link, which include your username, for
+            up to 12 months.
           </li>
           <li>
             We keep a record of the request email itself, so we can show we actioned your
