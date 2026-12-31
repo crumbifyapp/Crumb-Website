@@ -131,10 +131,10 @@ export default function DeleteAccountPage() {
             can reconcile app-store subscriptions.
           </li>
           <li>
-            Usage statistics with your rough area (such as city and country), crash
-            reports, and screen recordings with text and pictures hidden, under a
-            random account ID, without your name or email. Screen recordings are
-            kept for 90 days.
+            Usage statistics with your rough area (country, city, postcode area and a
+            rough point) for up to 12 months, crash reports, and screen recordings
+            with text and pictures hidden, under a random account ID, without your
+            name or email. Screen recordings are kept for 90 days.
           </li>
           <li>Reports about content or users.</li>
           <li>Request limit records, for about 3 days.</li>

@@ -192,8 +192,9 @@ export default function PrivacyPage() {
             Device and usage analytics about screens visited and features used in
             the App, collected via PostHog against a pseudonymous account ID
             only (no names, emails, or review content), and EU-hosted. When an
-            event arrives, PostHog works out your rough area, such as city and country,
-            from the internet address. The address itself is not kept. The
+            event arrives, PostHog works out your rough area from the internet
+            address, such as country, city, postcode area and a rough point on the
+            map. The address itself is not kept. The
             website separately collects anonymous performance metrics via
             Vercel Speed Insights.
           </li>
@@ -514,6 +515,7 @@ export default function PrivacyPage() {
           <li>Founding-member emails: retained while the founding benefit exists, so the tier can unlock when you sign up with that email, or be restored by verifying it if you signed up with Apple&apos;s Hide My Email.</li>
           <li>Pre-launch waitlist emails: kept until you ask us to delete them; contact us any time to be removed.</li>
           <li>Referral and invite link records: kept with a scrambled code made from the internet address, which we do not turn back into an address, for up to 12 months from the most recent click, then deleted.</li>
+          <li>Usage statistics: up to 12 months.</li>
           <li>Sentry session replays (masked): 90 days.</li>
           <li>
             When you delete your account, your cloud data is removed as
