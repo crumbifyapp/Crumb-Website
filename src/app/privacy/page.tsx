@@ -149,12 +149,30 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span style={strongStyle}>Location:</span>{" "}
-            With your permission, we read your approximate device location in
-            the foreground to power the Discover map and to search nearby places
-            via Google Places. Your coordinates are sent to our servers only to
-            run that search and are not stored there, and the last location fix
-            is cached on your device for up to 7 days. Location permission is
-            optional and is only ever requested once, during onboarding.
+            With your permission, we read your device location while you use the
+            App, to show the Discover map and to find places near you. When you
+            search for places, browse the map or start a Group Pick, the App can
+            send a position to our server: your device location, or the spot or
+            place you are looking at. It can be as exact as your device reports
+            it. Our server passes it on to Google Places to run the search. We do
+            not store that position with your account. The places returned by a
+            stored search can still show roughly where you looked (see Searches
+            below). Our server may keep Google&apos;s list of places for a map
+            area, with nothing that says who asked. Your town or city and country
+            can be saved on your profile. The last location fix is cached on your
+            device for up to 7 days. Location permission is optional and is only
+            ever requested once, during onboarding.
+          </li>
+          <li>
+            <span style={strongStyle}>Searches:</span>{" "}
+            When you search for places in Discover, or the App looks up similar
+            places for you, we can store the search with your account ID: the
+            search text (what you typed, or the words the App searched for, such
+            as a cuisine), the places returned, how they were ordered, and the
+            date and time. We use this to compare ways of finding and ordering
+            results, so we can improve search. A daily clean up deletes each of
+            these records once it is more than 31 days old, and deleting your
+            account removes them.
           </li>
           <li>
             <span style={strongStyle}>Advertising identifiers:</span>{" "}
@@ -263,7 +281,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span style={strongStyle}>Google Places:</span>{" "}
-            Used to search for and fetch restaurant details (photos, ratings, addresses) when you add a place or use Discover.
+            Used to search for and fetch restaurant details (photos, ratings, addresses) when you add a place or use Discover. It receives the search text and, when there is one, a position.
           </li>
           <li>
             <span style={strongStyle}>Google Vision API:</span>{" "}
@@ -413,7 +431,7 @@ export default function PrivacyPage() {
           contract with us to provide the App, your consent for optional
           features such as contacts matching, location, and personalised ads,
           and our legitimate interests for security, moderation, measuring
-          marketing effectiveness, and crediting invites. Under GDPR and UK data protection law, you
+          marketing effectiveness, crediting invites, and improving search. Under GDPR and UK data protection law, you
           have the right to:
         </p>
         <ul style={listStyle}>
@@ -467,6 +485,8 @@ export default function PrivacyPage() {
           <li>Account data is retained until you delete your account.</li>
           <li>Date of birth: kept for as long as your account exists, deleted with your account.</li>
           <li>Import history (the shared link, the resolved place, and the status): while your account exists.</li>
+          <li>Stored place searches (the search text, the places returned, how they were ordered and the time, with your account ID): deleted by a daily clean up once more than 31 days old, or when you delete your account.</li>
+          <li>Request limit records (your account ID, the kind of request and the time): 48 hours, then daily totals for up to 400 days.</li>
           <li>Contact hashes sent during the find-friends check: not stored; only a record that a check happened (your account and the time) is kept, to limit how often it can run. A one-way hash of your own sign-up email is kept while your account exists so other people can find you.</li>
           <li>Push notification token: while notifications are enabled, removed when you turn them off.</li>
           <li>Notification history (a record of notifications we sent you): while your account exists.</li>

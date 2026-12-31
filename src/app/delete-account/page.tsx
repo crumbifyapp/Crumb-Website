@@ -105,6 +105,7 @@ export default function DeleteAccountPage() {
           <li>Collections you created and their cover photos</li>
           <li>The hashed identifiers used for contact matching</li>
           <li>Your push notification token</li>
+          <li>Stored place searches and daily request totals</li>
           <li>Your login account</li>
         </ul>
         <div style={noteBoxStyle}>
